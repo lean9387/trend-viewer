@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trend Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>Trend Viewer</h1>
+        <p id="fileMeta">BIN 파일을 선택하세요</p>
+      </div>
+      <div class="topActions">
+        <button id="showQr" type="button">QR</button>
+        <label class="fileButton">
+          <input id="fileInput" type="file" accept=".bin,application/octet-stream">
+          파일 열기
+        </label>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="settings">
+      <label>
+        <span>저장 횟수/시간</span>
+        <input id="samplesPerHour" type="number" min="1" step="1" value="600">
+      </label>
+      <label>
+        <span>스케일</span>
+        <input id="scale" type="number" min="0.0001" step="0.1" value="10">
+      </label>
+      <label>
+        <span>마커(hex)</span>
+        <input id="marker" type="text" value="2828" maxlength="4">
+      </label>
+      <label>
+        <span>구조</span>
+        <select id="layoutMode">
+          <option value="cycleBlocks" selected>60샘플 블록 순환</option>
+          <option value="contiguous">채널별 연속 영역</option>
+          <option value="interleaved">샘플별 3채널 반복</option>
+          <option value="single">단일 스트림</option>
+        </select>
+      </label>
+      <label>
+        <span>블록 샘플</span>
+        <input id="blockSize" type="number" min="1" step="1" value="60">
+      </label>
+      <label class="checkControl">
+        <span>0값</span>
+        <input id="zeroAsMissing" type="checkbox" checked>
+        <em>빈값 처리</em>
+      </label>
+    </section>
+
+    <section class="summary" aria-label="summary">
+      <article>
+        <span>온도</span>
+        <strong id="tempStat">-</strong>
+      </article>
+      <article>
+        <span>전류</span>
+        <strong id="currentStat">-</strong>
+      </article>
+      <article>
+        <span>압력</span>
+        <strong id="pressureStat">-</strong>
+      </article>
+      <article>
+        <span>기간</span>
+        <strong id="durationStat">-</strong>
+      </article>
+    </section>
+
+    <section class="chartPanel">
+      <div class="chartToolbar">
+        <div class="toggles" aria-label="series toggles">
+          <label><input type="checkbox" data-channel="temperature" checked> 온도</label>
+          <label><input type="checkbox" data-channel="current" checked> 전류</label>
+          <label><input type="checkbox" data-channel="pressure" checked> 압력</label>
+        </div>
+        <button id="resetView" type="button">전체 보기</button>
+      </div>
+      <div class="canvasWrap">
+        <canvas id="chart" width="1200" height="520"></canvas>
+        <div id="emptyState">파일을 열면 그래프가 표시됩니다</div>
+        <div id="tooltip" hidden></div>
+      </div>
+    </section>
+
+    <section class="tablePanel">
+      <div class="tableHeader">
+        <h2>데이터</h2>
+        <button id="downloadCsv" type="button" disabled>CSV 저장</button>
+      </div>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>시간</th>
+              <th>온도</th>
+              <th>전류</th>
+              <th>압력</th>
+            </tr>
+          </thead>
+          <tbody id="dataRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <div id="qrModal" class="modal" hidden>
+    <div class="modalBox" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <div class="modalHeader">
+        <h2 id="qrTitle">접속 QR</h2>
+        <button id="closeQr" type="button">닫기</button>
+      </div>
+      <img src="trend-viewer-qr.png" alt="Trend Viewer QR code">
+      <p id="qrUrl">http://192.168.45.86:8765</p>
+    </div>
+  </div>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
